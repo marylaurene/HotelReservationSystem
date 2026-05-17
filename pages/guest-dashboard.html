@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guest Dashboard — Aura Stays</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div class="app-wrapper">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">🏨</div>
+      <h1>Aura Stays</h1>
+      <p>Guest Portal</p>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Menu</div>
+      <div class="nav-item active" id="nav-overview" onclick="showSec('overview','nav-overview')">
+        <span class="nav-icon">🏠</span><span class="nav-label">Overview</span>
+      </div>
+      <div class="nav-item" id="nav-rooms" onclick="showSec('rooms','nav-rooms')">
+        <span class="nav-icon">🛏️</span><span class="nav-label">Browse Rooms</span>
+      </div>
+      <div class="nav-item" id="nav-my-reservations" onclick="showSec('my-reservations','nav-my-reservations')">
+        <span class="nav-icon">📋</span><span class="nav-label">My Reservations</span>
+      </div>
+      <div class="nav-item" id="nav-payments" onclick="showSec('payments','nav-payments')">
+        <span class="nav-icon">💳</span><span class="nav-label">Payments</span>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <strong id="sidebarName">Guest</strong>
+      <span style="font-size:0.75rem; cursor:pointer; color:var(--gold);" onclick="logout()">⬅ Sign Out</span>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-title">Overview</div>
+      <div class="topbar-right">
+        <span class="topbar-badge" id="topbarName">Guest</span>
+      </div>
+    </div>
+
+    <div class="page-content">
+
+      <!-- ======== OVERVIEW ======== -->
+      <div id="overview" class="section">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">My Reservations</div>
+            <div class="stat-value" id="st-total">0</div>
+            <div class="stat-sub">All time</div>
+            <div class="stat-icon">📋</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Pending</div>
+            <div class="stat-value" id="st-pending">0</div>
+            <div class="stat-sub">Awaiting approval</div>
+            <div class="stat-icon">⏳</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Approved</div>
+            <div class="stat-value" id="st-approved">0</div>
+            <div class="stat-sub">Confirmed stays</div>
+            <div class="stat-icon">✅</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Spent</div>
+            <div class="stat-value" id="st-spent" style="font-size:1.4rem;">₱0</div>
+            <div class="stat-sub">Across all stays</div>
+            <div class="stat-icon">💰</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Recent Reservations</div>
+              <div class="card-subtitle">Your latest booking activity</div>
+            </div>
+            <button class="btn btn-gold btn-sm" onclick="showSec('rooms','nav-rooms')">+ New Reservation</button>
+          </div>
+          <div class="table-wrap">
+            <table id="overviewTable">
+              <thead><tr><th>Reservation #</th><th>Room</th><th>Check-in</th><th>Check-out</th><th>Status</th><th>Total</th></tr></thead>
+              <tbody id="overviewBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======== BROWSE ROOMS ======== -->
+      <div id="rooms" class="section" style="display:none">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px;">
+          <div>
+            <h2 style="font-family:var(--font-serif); font-size:1.4rem;">Available Rooms</h2>
+            <p style="font-size:0.82rem; color:var(--text-dim); margin-top:4px;">Browse and book your perfect room</p>
+          </div>
+          <select id="filterType" class="form-control" style="width:160px;" onchange="renderRooms()">
+            <option value="">All Types</option>
+            <option value="Standard">Standard</option>
+            <option value="Deluxe">Deluxe</option>
+            <option value="Suite">Suite</option>
+            <option value="Family">Family</option>
+          </select>
+        </div>
+        <div class="rooms-grid" id="roomsGrid"></div>
+      </div>
+
+      <!-- ======== MY RESERVATIONS ======== -->
+      <div id="my-reservations" class="section" style="display:none">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">My Reservations</div>
+              <div class="card-subtitle">Manage your bookings</div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>#</th><th>Room</th><th>Type</th><th>Check-in</th><th>Check-out</th><th>Nights</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="myResBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======== PAYMENTS ======== -->
+      <div id="payments" class="section" style="display:none">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Payment History</div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Payment #</th><th>Reservation #</th><th>Amount</th><th>Date</th></tr></thead>
+              <tbody id="payBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /page-content -->
+  </div><!-- /main-content -->
+</div><!-- /app-wrapper -->
+
+<!-- BOOK ROOM MODAL -->
+<div class="modal-overlay" id="bookModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Reserve a Room</div>
+      <button class="modal-close" onclick="closeModal('bookModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="bookRoomInfo" style="margin-bottom:16px; padding:14px; background:var(--dark-4); border-radius:10px;"></div>
+      <div id="bookAlert"></div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Check-in Date</label>
+          <input id="bookCheckIn" type="date" class="form-control" onchange="updateBookTotal()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Check-out Date</label>
+          <input id="bookCheckOut" type="date" class="form-control" onchange="updateBookTotal()">
+        </div>
+      </div>
+      <div style="background:var(--dark-4); border-radius:8px; padding:12px; font-size:0.85rem; display:flex; justify-content:space-between; align-items:center;">
+        <span style="color:var(--text-dim);">Estimated Total</span>
+        <span id="bookTotal" style="color:var(--gold); font-weight:600; font-size:1.1rem;">₱0</span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('bookModal')">Cancel</button>
+      <button class="btn btn-gold" onclick="confirmBook()">Confirm Reservation</button>
+    </div>
+  </div>
+</div>
+
+<!-- CANCEL CONFIRM MODAL -->
+<div class="modal-overlay" id="cancelModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Cancel Reservation</div>
+      <button class="modal-close" onclick="closeModal('cancelModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="color:var(--text-dim);">Are you sure you want to cancel this reservation? This action cannot be undone.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('cancelModal')">Keep it</button>
+      <button class="btn btn-danger" onclick="confirmCancel()">Yes, Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS TOAST -->
+<div id="toast" style="display:none; position:fixed; bottom:24px; right:24px; background:var(--dark-3); border:1px solid var(--gold); border-radius:10px; padding:14px 20px; font-size:0.85rem; color:var(--text); box-shadow:var(--shadow); z-index:999; animation:modalIn 0.3s ease;"></div>
+
+<script src="../js/app.js"></script>
+<script>
+  let currentUser;
+  let selectedRoomId = null;
+  let selectedResId  = null;
+
+  // ---- Init ----
+  window.onload = function() {
+    currentUser = requireAuth('guest');
+    if (!currentUser) return;
+    document.getElementById('sidebarName').textContent = currentUser.name;
+    document.getElementById('topbarName').textContent  = currentUser.name;
+
+    // Set min dates to today
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('bookCheckIn').min  = today;
+    document.getElementById('bookCheckOut').min = today;
+
+    renderAll();
+    showSec('overview','nav-overview');
+  };
+
+  function renderAll() { renderOverview(); renderRooms(); renderMyRes(); renderPayments(); }
+
+  // ---- SECTION SWITCH ----
+  const TITLES = { overview:'Overview', rooms:'Browse Rooms', 'my-reservations':'My Reservations', payments:'Payments' };
+  function showSec(id, navId) {
+    document.querySelectorAll('.section').forEach(s => s.style.display='none');
+    document.getElementById(id).style.display='block';
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+    document.getElementById(navId).classList.add('active');
+    document.querySelector('.topbar-title').textContent = TITLES[id] || '';
+  }
+
+  // ---- OVERVIEW ----
+  function renderOverview() {
+    const myRes = DB.reservations.filter(r => r.guestId === currentUser.id);
+    document.getElementById('st-total').textContent   = myRes.length;
+    document.getElementById('st-pending').textContent  = myRes.filter(r=>r.status==='Pending').length;
+    document.getElementById('st-approved').textContent = myRes.filter(r=>r.status==='Approved').length;
+    const spent = DB.payments.filter(p => myRes.find(r=>r.id===p.reservationId)).reduce((a,p)=>a+p.amount,0);
+    document.getElementById('st-spent').textContent = formatPHP(spent);
+
+    const tbody = document.getElementById('overviewBody');
+    const recent = [...myRes].slice(-5).reverse();
+    tbody.innerHTML = recent.length ? recent.map(r => `
+      <tr>
+        <td class="text-gold">#${r.id}</td>
+        <td>Room ${r.roomNumber}</td>
+        <td>${formatDate(r.checkIn)}</td>
+        <td>${formatDate(r.checkOut)}</td>
+        <td>${badgeHtml(r.status)}</td>
+        <td>${formatPHP(r.total)}</td>
+      </tr>`).join('') :
+      `<tr><td colspan="6"><div class="empty-state"><div class="empty-icon">📋</div><p>No reservations yet.</p></div></td></tr>`;
+  }
+
+  // ---- ROOMS ----
+  function renderRooms() {
+    const filter = document.getElementById('filterType')?.value || '';
+    const rooms  = DB.rooms.filter(r => r.available && (!filter || r.type === filter));
+    const grid   = document.getElementById('roomsGrid');
+    grid.innerHTML = rooms.length ? rooms.map(r => `
+      <div class="room-card">
+        <div class="room-card-img">${ROOM_ICONS[r.type]||'🛏️'}</div>
+        <div class="room-card-body">
+          <div class="room-card-number">Room ${r.number}</div>
+          <div class="room-card-type">${r.type} Room</div>
+          <div class="room-card-price">${formatPHP(r.price)} <span>/ night</span></div>
+          ${badgeHtml(r.available ? 'Available' : 'Unavailable')}
+          <div style="margin-top:14px;">
+            <button class="btn btn-gold w-full" onclick="openBook(${r.id})">Reserve Now</button>
+          </div>
+        </div>
+      </div>`).join('') :
+      `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🛏️</div><p>No available rooms matching your filter.</p></div>`;
+  }
+
+  // ---- MY RESERVATIONS ----
+  function renderMyRes() {
+    const myRes = DB.reservations.filter(r => r.guestId === currentUser.id);
+    const tbody = document.getElementById('myResBody');
+    tbody.innerHTML = myRes.length ? myRes.map(r => {
+      const room = DB.rooms.find(rm => rm.id === r.roomId);
+      return `<tr>
+        <td class="text-gold">#${r.id}</td>
+        <td>Room ${r.roomNumber}</td>
+        <td>${room?.type||'—'}</td>
+        <td>${formatDate(r.checkIn)}</td>
+        <td>${formatDate(r.checkOut)}</td>
+        <td>${r.nights}</td>
+        <td>${formatPHP(r.total)}</td>
+        <td>${badgeHtml(r.status)}</td>
+        <td>
+          ${r.status === 'Pending' ? `<button class="btn btn-danger btn-sm" onclick="openCancel(${r.id})">Cancel</button>` : '—'}
+        </td>
+      </tr>`;
+    }).join('') :
+    `<tr><td colspan="9"><div class="empty-state"><div class="empty-icon">📋</div><p>No reservations found.</p></div></td></tr>`;
+  }
+
+  // ---- PAYMENTS ----
+  function renderPayments() {
+    const myRes = DB.reservations.filter(r => r.guestId === currentUser.id);
+    const myPay = DB.payments.filter(p => myRes.find(r => r.id === p.reservationId));
+    const tbody = document.getElementById('payBody');
+    tbody.innerHTML = myPay.length ? myPay.map(p => `
+      <tr>
+        <td class="text-gold">#${p.id}</td>
+        <td>#${p.reservationId}</td>
+        <td>${formatPHP(p.amount)}</td>
+        <td>${formatDate(p.date)}</td>
+      </tr>`).join('') :
+      `<tr><td colspan="4"><div class="empty-state"><div class="empty-icon">💳</div><p>No payment records.</p></div></td></tr>`;
+  }
+
+  // ---- BOOK MODAL ----
+  function openBook(roomId) {
+    selectedRoomId = roomId;
+    const room = DB.rooms.find(r => r.id === roomId);
+    document.getElementById('bookRoomInfo').innerHTML = `
+      <div style="display:flex; align-items:center; gap:12px;">
+        <span style="font-size:2rem;">${ROOM_ICONS[room.type]||'🛏️'}</span>
+        <div>
+          <div style="font-family:var(--font-serif); font-size:1rem; font-weight:600;">Room ${room.number} — ${room.type}</div>
+          <div style="color:var(--gold); font-weight:600;">${formatPHP(room.price)}/night</div>
+        </div>
+      </div>`;
+    document.getElementById('bookAlert').innerHTML = '';
+    document.getElementById('bookCheckIn').value  = '';
+    document.getElementById('bookCheckOut').value = '';
+    document.getElementById('bookTotal').textContent = '₱0';
+    openModal('bookModal');
+  }
+
+  function updateBookTotal() {
+    const ci = document.getElementById('bookCheckIn').value;
+    const co = document.getElementById('bookCheckOut').value;
+    if (!ci || !co || co <= ci) { document.getElementById('bookTotal').textContent = '₱0'; return; }
+    const room = DB.rooms.find(r => r.id === selectedRoomId);
+    const nights = nightsBetween(ci, co);
+    document.getElementById('bookTotal').textContent = formatPHP(room.price * nights);
+  }
+
+  function confirmBook() {
+    const ci = document.getElementById('bookCheckIn').value;
+    const co = document.getElementById('bookCheckOut').value;
+    const alertEl = document.getElementById('bookAlert');
+    if (!ci || !co) { alertEl.innerHTML = '<div class="alert alert-error">Please select check-in and check-out dates.</div>'; return; }
+    if (co <= ci)   { alertEl.innerHTML = '<div class="alert alert-error">Check-out must be after check-in.</div>'; return; }
+
+    const room   = DB.rooms.find(r => r.id === selectedRoomId);
+    const nights = nightsBetween(ci, co);
+    const res = {
+      id: DB.nextResId++,
+      guestId: currentUser.id,
+      guestName: currentUser.name,
+      roomId: room.id,
+      roomNumber: room.number,
+      checkIn: ci, checkOut: co,
+      status: 'Pending',
+      nights, total: room.price * nights
+    };
+    DB.reservations.push(res);
+    DB.logs.push({ id: DB.logs.length+1, reservationId: res.id, action:'Reserved', date: new Date().toISOString().split('T')[0] });
+    closeModal('bookModal');
+    renderAll();
+    showToast('✅ Reservation submitted! Awaiting admin approval.');
+    showSec('my-reservations','nav-my-reservations');
+  }
+
+  // ---- CANCEL MODAL ----
+  function openCancel(resId) {
+    selectedResId = resId;
+    openModal('cancelModal');
+  }
+  function confirmCancel() {
+    const res = DB.reservations.find(r => r.id === selectedResId);
+    if (res) {
+      res.status = 'Cancelled';
+      DB.logs.push({ id: DB.logs.length+1, reservationId: res.id, action:'Cancelled', date: new Date().toISOString().split('T')[0] });
+    }
+    closeModal('cancelModal');
+    renderAll();
+    showToast('❌ Reservation cancelled.');
+  }
+
+  // ---- TOAST ----
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.display = 'block';
+    setTimeout(() => t.style.display='none', 3500);
+  }
+</script>
+</body>
+</html>
